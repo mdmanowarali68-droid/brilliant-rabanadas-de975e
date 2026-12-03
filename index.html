@@ -537,6 +537,36 @@ body.opened .message-card{animation:fadeUp 1.2s 2.8s var(--ease-out) forwards}
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:radial-gradient(circle at 25% 30%, rgba(255,255,255,.25) 2px, transparent 3px) 0 0 / 22px 22px;
 }
+.gift-box{transform-style:preserve-3d;transition:transform .9s var(--ease-back)}
+.gift-flap{position:absolute;display:block;z-index:2;pointer-events:none;opacity:0;transition:transform .9s var(--ease-back),opacity .45s}
+.flap-left,.flap-right{top:0;width:50%;height:100%;background:linear-gradient(135deg,#ff9acb,#d94b9e);border:1px solid rgba(255,255,255,.22)}
+.flap-left{left:0;transform-origin:left center;border-radius:8px 0 0 12px}
+.flap-right{right:0;transform-origin:right center;border-radius:0 8px 12px 0}
+.flap-front,.flap-back{left:0;width:100%;height:50%;background:linear-gradient(135deg,#ff8abd,#b94be0);border:1px solid rgba(255,255,255,.2)}
+.flap-front{bottom:0;transform-origin:center bottom;border-radius:0 0 12px 12px}
+.flap-back{top:0;transform-origin:center top;border-radius:8px 8px 0 0}
+.gift-stage.step-1 .flap-left{opacity:1;transform:perspective(350px) rotateY(-105deg)}
+.gift-stage.step-2 .flap-right{opacity:1;transform:perspective(350px) rotateY(105deg)}
+.gift-stage.step-3 .flap-front{opacity:1;transform:perspective(350px) rotateX(105deg)}
+.gift-stage.step-4 .flap-back{opacity:1;transform:perspective(350px) rotateX(-105deg)}
+.gift-stage.step-5 .gift-box{transform:translateY(8px) scale(.96)}
+.gift-stage.step-5 .gift-flap{opacity:0}
+.gift-quiz{max-width:620px;margin:0 auto 8px;padding:22px clamp(18px,4vw,32px);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 50px rgba(0,0,0,.22);text-align:center}
+.quiz-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.quiz-kicker{font-size:.78rem;color:var(--rose);letter-spacing:.04em}
+.quiz-count{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.quiz-progress{height:6px;border-radius:20px;background:rgba(255,255,255,.12);overflow:hidden;margin:13px 0 17px}
+.quiz-progress span{display:block;width:20%;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .65s var(--ease-out)}
+.quiz-question{font-family:var(--serif);font-size:clamp(1.35rem,3vw,1.85rem);font-weight:600;line-height:1.25;margin-bottom:16px}
+.quiz-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quiz-option{padding:12px 14px;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(255,255,255,.07);font-size:.88rem;transition:transform .2s,border-color .2s,background .2s}
+.quiz-option:hover,.quiz-option:focus-visible{transform:translateY(-2px);border-color:var(--rose);background:rgba(255,95,162,.18);outline:none}
+.quiz-option:disabled{opacity:.7;cursor:default}
+.quiz-feedback{font-size:.82rem;color:var(--muted);margin-top:14px;min-height:1.5em}
+.gift-quiz.completed{animation:quizFade .65s ease forwards}
+@keyframes quizFade{to{opacity:0;transform:translateY(-18px) scale(.97);height:0;margin:0;padding-top:0;padding-bottom:0;overflow:hidden}}
+@media(max-width:520px){.quiz-options{grid-template-columns:1fr}.gift-quiz{padding:18px 15px}}
+
 .gift-lid{
   position:absolute;bottom:140px;left:0;width:200px;height:46px;border-radius:9px;z-index:3;
   background:linear-gradient(135deg, #ff86bd, #e45aa9 55%, #b955ff);
@@ -561,6 +591,11 @@ body.opened .message-card{animation:fadeUp 1.2s 2.8s var(--ease-out) forwards}
 }
 .gift-message.show{opacity:1;transform:none;pointer-events:auto}
 .gift-message p{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(1.3rem,3vw,1.85rem);line-height:1.5}
+.gift-video-wrap{width:min(100%,520px);margin:18px auto 0;overflow:hidden;border-radius:18px;border:1px solid rgba(255,255,255,.25);box-shadow:0 18px 45px rgba(0,0,0,.4);opacity:0;transform:translateY(55px) scale(.72);transform-origin:center bottom;transition:opacity .8s .35s,transform 1s .35s var(--ease-back)}
+.gift-message.show .gift-video-wrap{opacity:1;transform:translateY(0) scale(1)}
+.gift-video{display:block;width:100%;max-height:62vh;aspect-ratio:16/9;object-fit:contain;background:#08020e}
+.gift-video-caption{margin-top:12px!important;font-family:var(--sans)!important;font-size:.9rem!important;font-style:normal!important;color:var(--rose)}
+
 .gift-message .big-heart{display:block;font-size:2.6rem;margin-bottom:6px;animation:heartbeat 1.6s ease-in-out infinite}
 
 /* ==========================================================
@@ -788,20 +823,47 @@ body.opened .message-card{animation:fadeUp 1.2s 2.8s var(--ease-out) forwards}
         <h2 class="script">A Little Surprise</h2>
         <p class="sub">Something is waiting inside…</p>
       </div>
+      <div class="gift-quiz glass" id="giftQuiz" aria-live="polite">
+        <div class="quiz-topline">
+          <span class="quiz-kicker">A little game before your surprise 💗</span>
+          <span class="quiz-count" id="quizCount">Question 1 of 5</span>
+        </div>
+        <div class="quiz-progress" aria-hidden="true"><span id="quizProgress"></span></div>
+        <h3 class="quiz-question" id="quizQuestion">Hamari story ka sabse special part kya hai?</h3>
+        <div class="quiz-options" id="quizOptions">
+          <button class="quiz-option" type="button">Hamari first meeting</button>
+          <button class="quiz-option" type="button">Hamari first conversation</button>
+          <button class="quiz-option" type="button">Hamari saari memories</button>
+          <button class="quiz-option" type="button">Sab kuch ❤️</button>
+        </div>
+        <p class="quiz-feedback" id="quizFeedback">Dil se jawab dena… 😉</p>
+      </div>
       <div class="reveal"><div class="gift-stage" id="giftStage">
         <div class="gift-rays" aria-hidden="true"></div>
         <div class="gift-glow" aria-hidden="true"></div>
-        <div class="gift" id="giftBox" role="button" tabindex="0" aria-label="Open the gift">
+        <div class="gift" id="giftBox" aria-label="Birthday gift">
           <div class="gift-lid">
             <div class="bow"><i class="loop l"></i><i class="loop r"></i><i class="knot"></i></div>
           </div>
-          <div class="gift-box"></div>
+          <div class="gift-box">
+            <i class="gift-flap flap-left"></i>
+            <i class="gift-flap flap-right"></i>
+            <i class="gift-flap flap-front"></i>
+            <i class="gift-flap flap-back"></i>
+          </div>
         </div>
       </div></div>
-      <p class="gift-hint" id="giftHint">Tap the gift to open it 🎁</p>
+      <p class="gift-hint" id="giftHint">Har jawab ke saath gift ki ek side khulegi 🎁</p>
       <div class="glass gift-message" id="giftMessage" aria-live="polite">
         <span class="big-heart emoji" aria-hidden="true">💝</span>
         <p>You are truly special! Sending you lots of love and happiness. <span class="emoji">❤️</span></p>
+        <div class="gift-video-wrap">
+          <video id="birthdayWishVideo" class="gift-video" controls playsinline preload="metadata">
+            <source src="videos/birthday-wish.mp4" type="video/mp4">
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+        <p class="gift-video-caption">A little video wish, made just for you 💖</p>
       </div>
       <a class="next" href="#final">One more thing
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -1575,27 +1637,69 @@ const CONFIG = {
      GIFT
      ========================================================== */
   const giftBox = $('#giftBox'), giftStage = $('#giftStage'), giftMsg = $('#giftMessage'), giftHint = $('#giftHint');
+  const birthdayWishVideo = $('#birthdayWishVideo');
+  const quiz = $('#giftQuiz'), quizQuestion = $('#quizQuestion'), quizOptions = $('#quizOptions');
+  const quizCount = $('#quizCount'), quizProgress = $('#quizProgress'), quizFeedback = $('#quizFeedback');
+  const giftQuestions = [
+    { q: 'Hamari story ka sabse special part kya hai?', a: ['Hamari first meeting', 'Hamari first conversation', 'Hamari saari memories', 'Sab kuch ❤️'], note: 'Har memory special hai, kyunki usmein tum ho! 💗' },
+    { q: 'Jab tum sad hoti ho, tumhe sabse zyada kya chahiye?', a: ['Ek tight hug', 'Chocolate', 'Meri baatein', 'Ye sabhi 🥰'], note: 'Tumhari smile sabse precious hai! 🤗' },
+    { q: 'Agar hum dono kahin ghoomne jaayein, toh tum kya choose karogi?', a: ['Mountains', 'Beach', 'Long drive', 'Bas saath hona ❤️'], note: 'Destination se zyada saath hona matter karta hai! ✨' },
+    { q: 'Aaj ka din kisliye special hai?', a: ['Birthday party', 'Gifts', 'Cake', 'Ek special person ka birthday 🎂'], note: 'Aaj ka din sirf tumhare naam! 🎂' },
+    { q: 'Kya tum apna final surprise dekhne ke liye ready ho?', a: ['Yes!', 'Bilkul!', 'Jaldi dikhao!', "I'm ready ❤️"], note: 'Surprise unlocked! Happy Birthday! 💝' }
+  ];
+  let quizIndex = 0;
+  function renderGiftQuestion() {
+    const item = giftQuestions[quizIndex];
+    quizCount.textContent = `Question ${quizIndex + 1} of ${giftQuestions.length}`;
+    quizProgress.style.width = `${((quizIndex + 1) / giftQuestions.length) * 100}%`;
+    quizQuestion.textContent = item.q;
+    quizOptions.innerHTML = '';
+    item.a.forEach(answer => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'quiz-option'; button.textContent = answer;
+      button.addEventListener('click', () => answerGiftQuestion(button));
+      quizOptions.appendChild(button);
+    });
+    quizFeedback.textContent = quizIndex === 4 ? 'Bas ek last tap… surprise ready hai! 💖' : 'Dil se jawab dena… 😉';
+  }
+  function answerGiftQuestion(selectedButton) {
+    if (selectedButton.disabled) return;
+    [...quizOptions.querySelectorAll('button')].forEach(button => button.disabled = true);
+    const r = selectedButton.getBoundingClientRect();
+    FX.hearts(r.left + r.width / 2, r.top + r.height / 2, 12, .8);
+    quizFeedback.textContent = giftQuestions[quizIndex].note;
+    giftStage.classList.add('step-' + (quizIndex + 1));
+    quizIndex++;
+    if (quizIndex < giftQuestions.length) {
+      setTimeout(renderGiftQuestion, 850);
+    } else {
+      quizCount.textContent = 'Surprise unlocked! 💖';
+      quizProgress.style.width = '100%';
+      setTimeout(() => { quiz.classList.add('completed'); openGift(); }, 1000);
+    }
+  }
   function openGift() {
     const r = giftBox.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height * .35;
     if (!giftBox.classList.contains('open')) {
-      giftBox.classList.add('open'); giftStage.classList.add('open');
-      giftBox.setAttribute('aria-label', 'Gift opened — tap for more love');
-      giftHint.style.opacity = '0';
+      giftBox.classList.add('open'); giftStage.classList.add('open', 'step-5');
+      giftHint.textContent = 'Your surprise is here… 💝';
       FX.hearts(cx, cy, 36, 1.4);
       FX.confetti({ x: cx, y: cy, n: isSmall() ? 80 : 140 });
       setTimeout(() => FX.show(2600, 400), 400);
       giftMsg.classList.add('show');
+      if (birthdayWishVideo) {
+        birthdayWishVideo.currentTime = 0;
+        const videoPlay = birthdayWishVideo.play();
+        if (videoPlay && typeof videoPlay.catch === 'function') videoPlay.catch(() => {});
+      }
       setTimeout(() => {
         const mr = giftMsg.getBoundingClientRect();
         if (mr.bottom > innerHeight) giftMsg.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
       }, 900);
-    } else {
-      FX.hearts(cx, cy, 18, 1.1);
     }
   }
-  giftBox.addEventListener('click', openGift);
-  giftBox.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGift(); } });
+  renderGiftQuestion();
 
   /* ==========================================================
      FINAL — floating hearts + fireworks while in view
